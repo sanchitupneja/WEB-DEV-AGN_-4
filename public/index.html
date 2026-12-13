@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Connect &amp; Communication Platform</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Secure Connect &amp; Communication Platform</h1>
+      <p>Web Development III &bull; Lab 4 &bull; JWT, bcrypt, RBAC, Notes CRUD &amp; Socket.IO</p>
+    </div>
+    <div id="topbarActions" class="topbar-actions hidden">
+      <span id="navUserBadge" class="badge badge-user">user</span>
+      <a href="/chat.html" class="btn btn-primary btn-sm">Open Real-Time Chat</a>
+      <button id="logoutBtn" type="button" class="btn btn-outline-light btn-sm">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="notificationBox" class="toast hidden" role="alert">
+      <span id="notificationText"></span>
+      <button id="closeNotificationBtn" type="button" class="btn btn-secondary btn-sm">Dismiss</button>
+    </div>
+
+    <!-- Authentication Section -->
+    <section id="authSection" class="auth-wrapper card">
+      <div class="tab-bar">
+        <button id="showLoginTab" type="button" class="tab-btn active">Login</button>
+        <button id="showSignupTab" type="button" class="tab-btn">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <h2>Sign In to Your Account</h2>
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input id="loginEmail" type="email" placeholder="user@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Login</button>
+        <p class="helper-text">
+          Session tokens are stored per browser tab (sessionStorage) so you can test two different users in separate windows.
+        </p>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="signupForm" class="hidden">
+        <h2>Create a New Account</h2>
+        <div class="form-group">
+          <label for="signupUsername">Username</label>
+          <input id="signupUsername" type="text" placeholder="e.g., Sanchit" minlength="2" required />
+        </div>
+        <div class="form-group">
+          <label for="signupEmail">Email Address</label>
+          <input id="signupEmail" type="email" placeholder="sanchit@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">Password</label>
+          <input id="signupPassword" type="password" placeholder="Minimum 6 characters" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        <p class="helper-text">
+          Public registration always assigns the standard <strong>user</strong> role.
+        </p>
+      </form>
+    </section>
+
+    <!-- User Dashboard Section -->
+    <section id="dashboardSection" class="hidden">
+      <div class="dashboard-grid">
+        <!-- Profile Card -->
+        <div class="card">
+          <h2>Authenticated Profile</h2>
+          <div class="kv-list">
+            <div class="kv-row">
+              <span class="kv-label">Username</span>
+              <span id="profileUsername" class="kv-value">-</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">Email</span>
+              <span id="profileEmail" class="kv-value">-</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">Role</span>
+              <span id="profileRole" class="kv-value">-</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">User ID</span>
+              <span id="profileId" class="kv-value">-</span>
+            </div>
+          </div>
+          <button id="refreshProfileBtn" type="button" class="btn btn-secondary btn-sm">
+            Verify Protected Profile (/api/profile)
+          </button>
+        </div>
+
+        <!-- RBAC Verification Card -->
+        <div class="card">
+          <h2>Role-Based Access Control (RBAC)</h2>
+          <p class="helper-text" style="margin-top: 0; margin-bottom: 12px;">
+            Only users with the <strong>admin</strong> role can access <code>GET /api/admin</code>. Standard users receive HTTP 403 Forbidden.
+          </p>
+          <button id="testAdminBtn" type="button" class="btn btn-primary btn-sm">
+            Test Admin Endpoint (/api/admin)
+          </button>
+          <pre id="adminResultBox" class="code-box hidden"></pre>
+        </div>
+
+        <!-- Real-Time Chat Card -->
+        <div class="card">
+          <h2>Real-Time Chat (Socket.IO)</h2>
+          <p class="helper-text" style="margin-top: 0; margin-bottom: 14px;">
+            Socket connections require a valid JWT token. Open the chat interface in two browser windows logged in as different users to exchange live messages.
+          </p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="/chat.html" class="btn btn-primary btn-sm">Launch Chat Room</a>
+            <a href="/chat.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+              Open Chat in New Tab
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secure Notes CRUD Section -->
+      <div class="notes-layout">
+        <div class="card">
+          <h2 id="noteFormHeading">Create Secure Note</h2>
+          <form id="noteForm">
+            <input id="editingNoteId" type="hidden" />
+            <div class="form-group">
+              <label for="noteTitle">Note Title</label>
+              <input id="noteTitle" type="text" placeholder="Enter note title" required />
+            </div>
+            <div class="form-group">
+              <label for="noteContent">Note Content</label>
+              <textarea id="noteContent" placeholder="Write your private note here..." required></textarea>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button id="saveNoteBtn" type="submit" class="btn btn-primary">Save Note</button>
+              <button id="cancelEditBtn" type="button" class="btn btn-secondary hidden">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h2 style="margin-bottom: 0;">My Personal Notes</h2>
+            <button id="reloadNotesBtn" type="button" class="btn btn-secondary btn-sm">Refresh Notes</button>
+          </div>
+          <div id="notesList" class="notes-list">
+            <p class="helper-text">Loading notes...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/script.js"></script>
+</body>
+</html>

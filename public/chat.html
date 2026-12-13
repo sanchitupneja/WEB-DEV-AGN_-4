@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time Chat | Secure Connect Platform</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Real-Time Chat Room</h1>
+      <p>Authenticated Socket.IO Messaging &bull; Secure Connect Platform</p>
+    </div>
+    <div class="topbar-actions">
+      <span id="socketStatusBadge" class="badge badge-offline">Disconnected</span>
+      <a href="/index.html" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
+      <button id="chatLogoutBtn" type="button" class="btn btn-outline-light btn-sm hidden">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="chatNotification" class="toast hidden" role="alert">
+      <span id="chatNotificationText"></span>
+    </div>
+
+    <!-- Quick Login if opened directly in a fresh browser window -->
+    <section id="chatLoginSection" class="auth-wrapper card hidden">
+      <h2>Login to Join Chat</h2>
+      <p class="helper-text" style="margin-top: 0; margin-bottom: 14px;">
+        Socket.IO requires a valid JWT token. Sign in below to connect as a user in this browser window.
+      </p>
+      <form id="chatQuickLoginForm">
+        <div class="form-group">
+          <label for="chatLoginEmail">Email Address</label>
+          <input id="chatLoginEmail" type="email" placeholder="user@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="chatLoginPassword">Password</label>
+          <input id="chatLoginPassword" type="password" placeholder="Password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Login &amp; Connect to Chat</button>
+      </form>
+    </section>
+
+    <!-- Active Chat Interface -->
+    <section id="chatMainSection" class="chat-layout hidden">
+      <aside class="card">
+        <h2>Chat Session</h2>
+        <div class="kv-list">
+          <div class="kv-row">
+            <span class="kv-label">User</span>
+            <span id="chatUsername" class="kv-value">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Role</span>
+            <span id="chatRole" class="kv-value">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Active Room</span>
+            <span id="chatCurrentRoom" class="kv-value">general</span>
+          </div>
+        </div>
+
+        <form id="roomForm">
+          <div class="form-group">
+            <label for="roomInput">Chat Room</label>
+            <input id="roomInput" type="text" value="general" placeholder="e.g., general or lab4" required />
+          </div>
+          <button type="submit" class="btn btn-secondary btn-full">Join / Switch Room</button>
+        </form>
+
+        <p class="helper-text">
+          Open another browser window at <code>http://localhost:5000/chat.html</code> and log in with a second account to test live bidirectional messaging.
+        </p>
+      </aside>
+
+      <div class="card chat-window">
+        <div class="chat-header">
+          <h2 id="chatRoomTitle" style="margin-bottom: 0;">Room: #general</h2>
+          <span class="helper-text" style="margin-top: 0;">Authenticated via JWT</span>
+        </div>
+
+        <div id="chatMessages" class="chat-messages"></div>
+
+        <form id="chatMessageForm" class="chat-input-row">
+          <input id="chatMessageInput" type="text" placeholder="Type a message and press Send..." autocomplete="off" required />
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/script.js"></script>
+</body>
+</html>
